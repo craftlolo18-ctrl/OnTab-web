@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.book|safe }} راهنمای گام‌به‌گام</div>
+      <h1 class="section-title">آموزش کامل ورود و اتصال به One Tab</h1>
+      <p class="section-desc">
+        سرور One Tab ۱۰۰٪ رایگان است. برای پیوستن به شهر تنها کافی است مراحل زیر را دنبال کنید.
+      </p>
+    </div>
+
+    <!-- Quick Connect Banner -->
+    <div class="card reveal" style="border-color: var(--border-white); margin-bottom: 50px; background: #0c0c0c;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+        <div>
+          <span style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">
+            دستور اتصال سریع در کنسول F8 کلاینت VMP:
+          </span>
+          <code style="font-family: monospace; font-size: 18px; color: #ffffff; background: #161616; padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-card);">
+            connect play.onetab.ir
+          </code>
+        </div>
+        <a href="{{ vmp_download_url }}" target="_blank" class="btn btn-primary">
+          {{ icons.download|safe }}
+          <span>دانلود مستقیم کلاینت VMP</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Detailed Steps -->
+    {% if steps %}
+      <div style="display: flex; flex-direction: column; gap: 32px; margin-bottom: 80px;">
+        {% for s in steps %}
+          <div class="card hover-glow reveal">
+            <div style="display: flex; align-items: flex-start; gap: 20px;">
+              <div style="width: 48px; height: 48px; border-radius: 50%; background: #ffffff; color: #000000; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                {{ forloop.counter }}
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                  <span style="font-size: 12px; font-weight: 800; color: var(--text-muted); padding: 2px 8px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.06);">
+                    {{ s.step_number }}
+                  </span>
+                  <h2 style="font-size: 22px;">{{ s.title }}</h2>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 15px; line-height: 1.8; margin-bottom: 14px;">
+                  {{ s.description }}
+                </p>
+                <a href="{{ s.action_url }}" target="_blank" class="btn btn-secondary btn-sm">
+                  {{ icons.external|safe }}
+                  <span>{{ s.action_text }} ↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card reveal" style="text-align: center; padding: 70px 20px; max-width: 600px; margin: 0 auto 60px auto;">
+        <div style="margin-bottom: 16px; opacity: 0.4;">
+          {{ icons.book|safe }}
+        </div>
+        <h2 style="font-size: 20px; margin-bottom: 10px; color: #fff;">هنوز مرحله‌ای ثبت نشده است</h2>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px;">
+          مراحل اتصال توسط ادمین در پنل مدیریت قابل تعریف و ویرایش است.
+        </p>
+        {% if user.is_staff or user.is_superuser %}
+          <a href="{% url 'admin_panel_onboarding' %}" class="btn btn-primary btn-sm">
+            {{ icons.plus|safe }}
+            <span>افزودن مرحله جدید در پنل مدیریت</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <!-- System Requirements Box -->
+    <div class="card reveal" style="margin-bottom: 60px;">
+      <h2 style="font-size: 22px; margin-bottom: 24px; text-align: center;">سیستم مورد نیاز برای اجرای روان</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+          <h3 style="font-size: 17px; margin-bottom: 12px; color: #ffffff;">حداقل سیستم:</h3>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-secondary);">
+            <li>پردازنده: Intel Core i5-3470 / AMD FX-8350</li>
+            <li>حافظه رم: 8 گیگابایت</li>
+            <li>کارت گرافیک: NVIDIA GTX 750 Ti / AMD R7 360</li>
+            <li>فضای خالی: 90 گیگابایت SSD</li>
+          </ul>
+        </div>
+        <div style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-card);">
+          <h3 style="font-size: 17px; margin-bottom: 12px; color: #ffffff;">سیستم پیشنهادی:</h3>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-secondary);">
+            <li>پردازنده: Intel Core i5-10400 / AMD Ryzen 5 3600</li>
+            <li>حافظه رم: 16 گیگابایت</li>
+            <li>کارت گرافیک: NVIDIA GTX 1660 Super / RTX 2060</li>
+            <li>فضای خالی: 100 گیگابایت NVMe SSD</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

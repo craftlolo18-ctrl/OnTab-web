@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.play|safe }} محتوا و رسانه</div>
+      <h1 class="section-title">استریمرهای رسمی One Tab</h1>
+      <p class="section-desc">
+        استریمرهای فعال و تولیدکنندگان محتوای مورد تایید سرور که ماجراهای شهر را به صورت زنده پخش می‌کنند.
+      </p>
+
+      <!-- Category Filter Tabs -->
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 24px;">
+        <a href="{% url 'streamers' %}" class="rule-tab-btn {% if not show_all %}active{% endif %}">
+          استریم‌های فعال VMP (One Tab)
+        </a>
+        <a href="{% url 'streamers' %}?all=true" class="rule-tab-btn {% if show_all %}active{% endif %}">
+          مشاهده تمام استریمرها
+        </a>
+      </div>
+    </div>
+
+    <div class="streams-grid">
+      {% for s in streamers %}
+        <div class="stream-card hover-glow reveal" data-streamer-id="{{ s.id }}">
+          <div class="stream-thumbnail">
+            <img src="{{ s.get_thumbnail_url }}" alt="{{ s.title }}" loading="lazy" />
+            <span class="live-badge">{% if s.is_live %}LIVE{% else %}OFFLINE{% endif %}</span>
+            <span class="viewers-badge">{{ icons.eye|safe }} {{ s.viewers }} بیننده</span>
+            <span style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); padding: 3px 10px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; color: #ffffff;">
+              {{ s.category }}
+            </span>
+          </div>
+          <div class="stream-info">
+            <img class="stream-avatar" src="{{ s.get_avatar_url }}" alt="{{ s.name }}" loading="lazy" />
+            <div class="stream-details">
+              <div class="streamer-name">{{ s.name }} <small style="font-size: 11px; color: var(--text-muted); font-weight: 400;">({{ s.platform }})</small></div>
+              <div class="stream-title">{{ s.title }}</div>
+            </div>
+            <a href="{{ s.channel_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+              ورود به استریم ↗
+            </a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 60px;">
+          <div style="margin-bottom: 14px; opacity: 0.4;">
+            {{ icons.play|safe }}
+          </div>
+          <h2 style="font-size: 19px; margin-bottom: 8px; color: #fff;">در حال حاضر هیچ استریم VMP فعالی ثبت نشده است</h2>
+          <p style="color: var(--text-secondary); font-size: 14px;">تنها استریمرهایی که دسته‌بندی آن‌ها روی VMP باشد در این بخش به صورت زنده نمایش داده می‌شوند.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Become a Streamer CTA -->
+    <div class="card reveal" style="margin-top: 60px; text-align: center; background: #0c0c0c; border-color: var(--border-white);">
+      <h2 style="font-size: 22px; margin-bottom: 12px;">آیا تولیدکننده محتوا یا استریمر هستید؟</h2>
+      <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 24px auto; font-size: 14px; line-height: 1.8;">
+        اگر در پلتفرم‌های آپارات، یوتیوب، توییچ یا کیک فعالیت دارید، می‌توانید مستقیماً از طریق پنل کاربری سایت، تیکت درخواست رول اختصاصی Media و دسترسی‌های ویژه سرور را ثبت فرمایید.
+      </p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard_new_ticket' %}" class="btn btn-primary">
+          {{ icons.plus|safe }}
+          <span>ثبت درخواست رول استریمر درون سایت</span>
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}?next={% url 'dashboard_new_ticket' %}" class="btn btn-primary">
+          {{ icons.user|safe }}
+          <span>ورود به حساب و درخواست رول استریمر</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

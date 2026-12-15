@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container" style="max-width: 860px;">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.users|safe }} پشتیبانی مستقیم</div>
+      <h1 class="section-title">ارتباط با تیم و ثبت تیکت پشتیبانی</h1>
+      <p class="section-desc">
+        اگر سؤالی دارید، باگی مشاهده کرده‌اید یا نیازمند کمک فنی در اتصال هستید، پیام خود را ثبت کنید.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 60px;">
+      <!-- Contact Form -->
+      <div class="card hover-glow reveal" style="padding: 36px;">
+        <h2 style="font-size: 20px; margin-bottom: 20px;">ارسال تیکت</h2>
+
+        <form method="post" action="{% url 'contact' %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label" for="name">نام یا نام کاراکتر شما</label>
+            <input type="text" id="name" name="name" class="form-input" placeholder="مثال: آرمین راد" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contact_info">راه ارتباطی (شماره، آیدی تلگرام یا دیسکورد)</label>
+            <input type="text" id="contact_info" name="contact_info" class="form-input" placeholder="09xxxxxxxxx یا @username" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="subject">موضوع پیام</label>
+            <input type="text" id="subject" name="subject" class="form-input" placeholder="مثال: مشکل در اتصال به سرور" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="message">شرح کامل پیام یا مشکل</label>
+            <textarea id="message" name="message" class="form-input" rows="5" placeholder="جزئیات پیام خود را بنویسید..." required style="resize: vertical;"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            ارسال پیام به تیم پشتیبانی
+          </button>
+        </form>
+      </div>
+
+      <!-- Quick Support Channels -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card hover-glow reveal">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: #fff;">
+              {{ icons.discord|safe }}
+            </div>
+            <div>
+              <h3 style="font-size: 17px; margin-bottom: 2px;">تیکت در دیسکورد</h3>
+              <span style="font-size: 13px; color: var(--text-secondary);">پاسخگویی سریع زیر ۳۰ دقیقه</span>
+            </div>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7; margin-bottom: 16px;">
+            سریع‌ترین روش دریافت پشتیبانی فنی و حل مشکلات درون بازی، مراجعه به بخش تیکت سرور دیسکورد One Tab است.
+          </p>
+          <a href="{{ discord_url }}" target="_blank" class="btn btn-secondary btn-sm" style="width: 100%;">
+            ورود به بخش تیکت دیسکورد ↗
+          </a>
+        </div>
+
+        <div class="card hover-glow reveal">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: #fff;">
+              {{ icons.telegram|safe }}
+            </div>
+            <div>
+              <h3 style="font-size: 17px; margin-bottom: 2px;">پشتیبانی تلگرام</h3>
+              <span style="font-size: 13px; color: var(--text-secondary);">اطلاع‌رسانی وضعیت سرور</span>
+            </div>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7; margin-bottom: 16px;">
+            کانال رسمی تلگرام برای پیگیری اخبار فوری، اطلاعیه‌های نگهداری سرور و ارتباط با روابط عمومی.
+          </p>
+          <a href="{{ telegram_url }}" target="_blank" class="btn btn-secondary btn-sm" style="width: 100%;">
+            عضویت در کانال تلگرام ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.activity|safe }} زیرساخت فنی</div>
+      <h1 class="section-title">ویژگی‌های مهندسی‌شده One Tab</h1>
+      <p class="section-desc">
+        هر خط کد و هر مدل با وسواس کامل بهینه‌سازی شده تا بالاترین فریم‌ریت و پایدارترین تجربه ممکن را تجربه کنید.
+      </p>
+    </div>
+
+    <!-- Features Grid -->
+    {% if features %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; margin-bottom: 60px;">
+        {% for f in features %}
+          <div class="card hover-glow reveal">
+            <div style="font-size: 14px; font-weight: 900; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 16px;">
+              PILLAR // {{ f.pillar_number }}
+            </div>
+            <h2 style="font-size: 22px; margin-bottom: 12px;">{{ f.title }}</h2>
+            <p style="color: var(--text-secondary); font-size: 15px; line-height: 1.8;">
+              {{ f.description }}
+            </p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card reveal" style="text-align: center; padding: 70px 20px; max-width: 600px; margin: 0 auto 60px auto;">
+        <div style="margin-bottom: 16px; opacity: 0.4;">
+          {{ icons.activity|safe }}
+        </div>
+        <h2 style="font-size: 20px; margin-bottom: 10px; color: #fff;">هنوز ویژگی ثبت نشده است</h2>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px;">
+          ویژگی‌ها و قابلیت‌های سرور از طریق پنل مدیریت ثبت و منتشر خواهند شد.
+        </p>
+        {% if user.is_staff or user.is_superuser %}
+          <a href="{% url 'admin_panel_features' %}" class="btn btn-primary btn-sm">
+            {{ icons.plus|safe }}
+            <span>افزودن ویژگی جدید در پنل مدیریت</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

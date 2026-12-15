@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.users|safe }} کادر اجرایی</div>
+      <h1 class="section-title">تیم مدیریت و توسعه‌دهندگان One Tab</h1>
+      <p class="section-desc">
+        آشنایی با افرادی که شبانه‌روز برای امنیت، توسعه مداوم و نظم سرور تلاش می‌کنند.
+      </p>
+    </div>
+
+    <div class="team-grid">
+      {% for m in members %}
+        <div class="team-card hover-glow reveal">
+          <div class="team-avatar-wrap">
+            <img class="team-avatar-img" src="{{ m.get_avatar_url }}" alt="{{ m.name }}" loading="lazy" />
+          </div>
+          <h2 class="team-name">{{ m.name }}</h2>
+          <div class="team-role">{{ m.role }}</div>
+          <div class="team-socials">
+            {% if m.discord_url and m.discord_url != '#' %}
+              <a href="{{ m.discord_url }}" target="_blank" rel="noopener noreferrer" class="team-social-btn" title="دیسکورد">
+                {{ icons.discord|safe }}
+              </a>
+            {% endif %}
+            {% if m.telegram_url and m.telegram_url != '#' %}
+              <a href="{{ m.telegram_url }}" target="_blank" rel="noopener noreferrer" class="team-social-btn" title="تلگرام">
+                {{ icons.telegram|safe }}
+              </a>
+            {% endif %}
+            {% if m.instagram_url and m.instagram_url != '#' %}
+              <a href="{{ m.instagram_url }}" target="_blank" rel="noopener noreferrer" class="team-social-btn" title="اینستاگرام">
+                {{ icons.instagram|safe }}
+              </a>
+            {% endif %}
+            {% if m.youtube_url and m.youtube_url != '#' %}
+              <a href="{{ m.youtube_url }}" target="_blank" rel="noopener noreferrer" class="team-social-btn" title="یوتیوب">
+                {{ icons.youtube|safe }}
+              </a>
+            {% endif %}
+            {% if m.github_url and m.github_url != '#' %}
+              <a href="{{ m.github_url }}" target="_blank" rel="noopener noreferrer" class="team-social-btn" title="گیت‌هاب">
+                {{ icons.github|safe }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
+          <div style="margin-bottom: 14px; opacity: 0.4;">
+            {{ icons.users|safe }}
+          </div>
+          <h2 style="font-size: 18px; margin-bottom: 8px; color: #fff;">هنوز عضو کادری اضافه نشده است</h2>
+          <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">
+            اعضای تیم مدیریت از طریق پنل ادمین قابل ثبت و ویرایش هستند.
+          </p>
+          {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'admin_panel_team' %}" class="btn btn-primary btn-sm">
+              {{ icons.plus|safe }}
+              <span>افزودن عضو جدید در پنل مدیریت</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Join Staff Callout -->
+    <div class="card reveal" style="margin-top: 60px; text-align: center;">
+      <h2 style="font-size: 20px; margin-bottom: 10px;">علاقه‌مند به همکاری با کادر One Tab هستید؟</h2>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">
+        فرم‌های استخدام ادمین، ساپورتر و توسعه‌دهنده به صورت دوره‌ای در سرور دیسکورد بازگشایی می‌شود.
+      </p>
+      <a href="{{ discord_url }}" target="_blank" class="btn btn-secondary btn-sm">
+        {{ icons.discord|safe }}
+        <span>مشاهده اطلاعیه‌های استخدام</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

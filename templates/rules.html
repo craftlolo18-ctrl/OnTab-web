@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  .pdf-viewer-container {
+    background: #0d0d0d;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 50px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 255, 255, 0.05);
+  }
+  .pdf-toolbar {
+    background: #141414;
+    border-bottom: 1px solid var(--border-card);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pdf-canvas-wrap {
+    background: #080808;
+    padding: 24px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: auto;
+    min-height: 500px;
+    position: relative;
+  }
+  #pdf-canvas {
+    max-width: 100%;
+    height: auto !important;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.9);
+    background: #ffffff;
+  }
+  .pdf-loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 60px 20px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.book|safe }} چارچوب و منشور شهر</div>
+      <h1 class="section-title">قوانین رسمی و شفاف سرور One Tab</h1>
+      <p class="section-desc">
+        رعایت این قوانین تضمین‌کننده یک محیط باکیفیت و هیجان‌انگیز برای همه شهروندان است. ورود به سرور به منزله پذیرش کامل این منشور است.
+      </p>
+    </div>
+
+    <!-- 1. PDF Interactive Preview (Powered by PDF.js) -->
+    {% if rules_doc and rules_doc.pdf_file %}
+      <div class="pdf-viewer-container reveal">
+        <!-- Toolbar -->
+        <div class="pdf-toolbar">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 13px; font-weight: 800; color: #ffffff;">{{ rules_doc.title }}</span>
+          </div>
+
+          <!-- Page Controls & Zoom -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button id="pdf-prev-btn" class="btn btn-secondary btn-sm" title="صفحه قبلی">
+              صفحه قبلی
+            </button>
+            <span style="font-size: 13px; color: var(--text-secondary); padding: 0 8px; white-space: nowrap;">
+              صفحه <strong id="pdf-page-num" style="color: #fff;">1</strong> از <strong id="pdf-page-count" style="color: #fff;">-</strong>
+            </span>
+            <button id="pdf-next-btn" class="btn btn-secondary btn-sm" title="صفحه بعدی">
+              صفحه بعدی
+            </button>
+            <button id="pdf-zoom-in" class="btn btn-secondary btn-sm" title="بزرگ‌نمایی">
+              +
+            </button>
+            <button id="pdf-zoom-out" class="btn btn-secondary btn-sm" title="کوچک‌نمایی">
+              -
+            </button>
+          </div>
+
+          <!-- Direct Download & Fullscreen -->
+          <div style="display: flex; gap: 8px;">
+            <a href="{{ rules_doc.pdf_file.url }}" download class="btn btn-primary btn-sm">
+              {{ icons.download|safe }}
+              <span>دانلود PDF</span>
+            </a>
+            <a href="{{ rules_doc.pdf_file.url }}" target="_blank" class="btn btn-secondary btn-sm">
+              {{ icons.external|safe }}
+              <span>تمام‌صفحه ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Canvas Display Area -->
+        <div class="pdf-canvas-wrap">
+          <div id="pdf-loading" class="pdf-loading-spinner">
+            <div style="width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.2); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+            <span>در حال بارگذاری و رندر پیش‌نمایش PDF قوانین...</span>
+          </div>
+          <canvas id="pdf-canvas" style="display: none;"></canvas>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- 2. Text Rules By Category -->
+    <div style="margin-bottom: 50px;">
+      <h2 style="font-size: 24px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;" class="reveal">
+        {{ icons.shield|safe }}
+        <span>قوانین عمومی و اخلاقی</span>
+      </h2>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for r in general_rules %}
+          <div class="rule-item reveal">
+            <h3 class="rule-item-title">{{ r.title }}</h3>
+            <p class="rule-item-desc">{{ r.description }}</p>
+          </div>
+        {% empty %}
+          <div class="card" style="padding: 24px; text-align: center; color: var(--text-secondary);">
+            هنوز قانونی در بخش عمومی ثبت نشده است.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Category 2: Roleplay Rules -->
+    <div style="margin-bottom: 50px;">
+      <h2 style="font-size: 24px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;" class="reveal">
+        {{ icons.star|safe }}
+        <span>قوانین تخصصی رول‌پلی (RP Rules)</span>
+      </h2>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for r in roleplay_rules %}
+          <div class="rule-item reveal">
+            <h3 class="rule-item-title">{{ r.title }}</h3>
+            <p class="rule-item-desc">{{ r.description }}</p>
+          </div>
+        {% empty %}
+          <div class="card" style="padding: 24px; text-align: center; color: var(--text-secondary);">
+            هنوز قانونی در بخش رول‌پلی ثبت نشده است.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Category 3: Crimes & Gangs -->
+    <div style="margin-bottom: 50px;">
+      <h2 style="font-size: 24px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;" class="reveal">
+        {{ icons.lock|safe }}
+        <span>قوانین جرایم، سرقت‌ها و گنگ‌ها</span>
+      </h2>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for r in crimes_rules %}
+          <div class="rule-item reveal">
+            <h3 class="rule-item-title">{{ r.title }}</h3>
+            <p class="rule-item-desc">{{ r.description }}</p>
+          </div>
+        {% empty %}
+          <div class="card" style="padding: 24px; text-align: center; color: var(--text-secondary);">
+            هنوز قانونی در بخش جرایم ثبت نشده است.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if rules_doc and rules_doc.pdf_file %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const pdfUrl = "{{ rules_doc.pdf_file.url }}";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let pdfDoc = null;
+    let pageNum = 1;
+    let pageRendering = false;
+    let pageNumPending = null;
+    let scale = 1.35;
+
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+    const loadingEl = document.getElementById('pdf-loading');
+    const pageNumEl = document.getElementById('pdf-page-num');
+    const pageCountEl = document.getElementById('pdf-page-count');
+    const prevBtn = document.getElementById('pdf-prev-btn');
+    const nextBtn = document.getElementById('pdf-next-btn');
+
+    function renderPage(num) {
+      pageRendering = true;
+      pdfDoc.getPage(num).then((page) => {
+        const viewport = page.getViewport({ scale: scale });
+        const outputScale = window.devicePixelRatio || 1;
+
+        canvas.width = Math.floor(viewport.width * outputScale);
+        canvas.height = Math.floor(viewport.height * outputScale);
+        canvas.style.width = Math.floor(viewport.width) + "px";
+        canvas.style.height = Math.floor(viewport.height) + "px";
+
+        const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+
+        const renderContext = {
+          canvasContext: ctx,
+          transform: transform,
+          viewport: viewport
+        };
+
+        const renderTask = page.render(renderContext);
+        renderTask.promise.then(() => {
+          pageRendering = false;
+          if (loadingEl) loadingEl.style.display = 'none';
+          if (canvas) canvas.style.display = 'block';
+
+          if (pageNumPending !== null) {
+            renderPage(pageNumPending);
+            pageNumPending = null;
+          }
+        });
+      });
+
+      pageNumEl.textContent = num;
+      prevBtn.disabled = num <= 1;
+      nextBtn.disabled = num >= pdfDoc.numPages;
+    }
+
+    function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (pageNum <= 1) return;
+      pageNum--;
+      queueRenderPage(pageNum);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (pageNum >= pdfDoc.numPages) return;
+      pageNum++;
+      queueRenderPage(pageNum);
+    });
+
+    document.getElementById('pdf-zoom-in')?.addEventListener('click', () => {
+      scale = Math.min(scale + 0.2, 2.5);
+      queueRenderPage(pageNum);
+    });
+
+    document.getElementById('pdf-zoom-out')?.addEventListener('click', () => {
+      scale = Math.max(scale - 0.2, 0.7);
+      queueRenderPage(pageNum);
+    });
+
+    pdfjsLib.getDocument(pdfUrl).promise.then((doc) => {
+      pdfDoc = doc;
+      pageCountEl.textContent = doc.numPages;
+      renderPage(pageNum);
+    }).catch((err) => {
+      console.error("PDF load error:", err);
+      if (loadingEl) {
+        loadingEl.innerHTML = `
+          <p style="color: #ff6b6b; margin-bottom: 12px;">امکان رندر مستقیم در این مرورگر وجود ندارد.</p>
+          <a href="${pdfUrl}" download class="btn btn-primary btn-sm">دانلود مستقیم فایل PDF</a>
+        `;
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}
