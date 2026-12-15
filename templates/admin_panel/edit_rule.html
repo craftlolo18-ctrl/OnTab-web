@@ -1,0 +1,48 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<div class="admin-form-card reveal">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 22px;">ویرایش قانون سرور</h2>
+    <a href="{% url 'admin_panel_rules' %}" class="btn btn-secondary btn-sm">
+      {{ icons.arrow_left|safe }}
+      <span>انصراف و بازگشت</span>
+    </a>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان قانون</label>
+        <input type="text" id="title" name="title" class="form-input" value="{{ rule.title }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category">دسته‌بندی</label>
+        <select id="category" name="category" class="form-input">
+          <option value="general" {% if rule.category == 'general' %}selected{% endif %}>قوانین عمومی و اخلاقی</option>
+          <option value="roleplay" {% if rule.category == 'roleplay' %}selected{% endif %}>قوانین تخصصی رول‌پلی</option>
+          <option value="crimes" {% if rule.category == 'crimes' %}selected{% endif %}>قوانین جرایم، سرقت و گنگ‌ها</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="order">ترتیب</label>
+        <input type="number" id="order" name="order" class="form-input" value="{{ rule.order }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">شرح کامل قانون و جریمه تخلف</label>
+      <textarea id="description" name="description" class="form-input" rows="6" required style="resize: vertical;">{{ rule.description }}</textarea>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 24px;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ icons.check|safe }}
+        <span>ذخیره تغییرات قانون</span>
+      </button>
+      <a href="{% url 'admin_panel_rules' %}" class="btn btn-secondary btn-sm">انصراف</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

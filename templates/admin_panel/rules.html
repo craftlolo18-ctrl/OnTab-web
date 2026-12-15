@@ -1,0 +1,124 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<!-- 1. PDF Rules Upload Card -->
+<div class="admin-form-card reveal" style="border-color: var(--border-white);">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h2 style="font-size: 20px; color: #ffffff;">آپلود کتابچه و فایل PDF قوانین سرور</h2>
+      <p style="color: var(--text-secondary); font-size: 13px;">این فایل PDF به صورت پیش‌نمایش تعاملی (Interactive Preview) در صفحه قوانین به بازیکنان نمایش داده می‌شود.</p>
+    </div>
+
+    {% if rules_doc and rules_doc.pdf_file %}
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 12px; padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.08); color: #fff;">
+          {{ icons.check|safe }} فایل فعال: {{ rules_doc.title }}
+        </span>
+        <a href="{{ rules_doc.pdf_file.url }}" target="_blank" class="btn btn-secondary btn-sm">
+          مشاهده فایل فعلی ↗
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="upload_pdf" />
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 14px;">
+      <div class="form-group">
+        <label class="form-label" for="pdf_title">عنوان کتابچه قوانین</label>
+        <input type="text" id="pdf_title" name="pdf_title" class="form-input" value="{{ rules_doc.title|default:'کتابچه و منشور رسمی قوانین سرور One Tab RP' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pdf_file">انتخاب فایل PDF</label>
+        <input type="file" id="pdf_file" name="pdf_file" class="form-input" accept=".pdf,application/pdf" required />
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+      {{ icons.download|safe }}
+      <span>بارگذاری و انتشار PDF قوانین</span>
+    </button>
+  </form>
+</div>
+
+<!-- 2. Add Text Rule Form -->
+<div class="admin-form-card reveal">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">افزودن قانون متنی به دسته‌بندی‌ها</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_rule" />
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان قانون (مثال: قانون RDM)</label>
+        <input type="text" id="title" name="title" class="form-input" placeholder="عنوان قانون..." required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category">دسته‌بندی</label>
+        <select id="category" name="category" class="form-input">
+          <option value="general">قوانین عمومی و اخلاقی</option>
+          <option value="roleplay">قوانین تخصصی رول‌پلی</option>
+          <option value="crimes">قوانین جرایم، سرقت و گنگ‌ها</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="order">ترتیب</label>
+        <input type="number" id="order" name="order" class="form-input" value="1" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">شرح کامل قانون و جریمه تخلف</label>
+      <textarea id="description" name="description" class="form-input" rows="4" placeholder="متن کامل قانون..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+      {{ icons.plus|safe }}
+      <span>ثبت قانون متنی</span>
+    </button>
+  </form>
+</div>
+
+<!-- 3. Existing Rules List -->
+<div class="card reveal" style="padding: 30px;">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">قوانین متنی ثبت‌شده</h2>
+
+  {% if rules %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>عنوان</th>
+            <th>دسته‌بندی</th>
+            <th>شرح</th>
+            <th>ترتیب</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rules %}
+            <tr>
+              <td><strong>{{ r.title }}</strong></td>
+              <td>{{ r.get_category_display }}</td>
+              <td style="max-width: 400px; font-size: 13px; color: var(--text-secondary);">{{ r.description|truncatewords:18 }}</td>
+              <td>{{ r.order }}</td>
+              <td style="display: flex; gap: 8px; align-items: center;">
+                <a href="{% url 'admin_panel_rules_edit' r.id %}" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                  {{ icons.edit|safe }}
+                  <span>ویرایش</span>
+                </a>
+                <form method="post" action="{% url 'admin_panel_rules_delete' r.id %}" style="display: inline;" onsubmit="return confirm('آیا از حذف این قانون مطمئن هستید؟')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-danger">حذف</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="text-align: center; color: var(--text-secondary); padding: 30px;">هنوز قانونی ثبت نشده است.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<div class="admin-form-card reveal">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h2 style="font-size: 22px;">ویرایش اطلاعات استریمر | {{ streamer.name }}</h2>
+      <p style="font-size: 13px; color: var(--text-secondary);">
+        امکان ویرایش دستی یا استعلام مجدد وضعیت آنلاین و آمار زنده از سرویس استریم
+      </p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button type="button" id="btn-refresh-info" class="btn btn-secondary btn-sm">
+        {{ icons.activity|safe }}
+        <span>بروزرسانی زنده از سرور استریم</span>
+      </button>
+      <a href="{% url 'admin_panel_streamers' %}" class="btn btn-secondary btn-sm">
+        {{ icons.arrow_left|safe }}
+        <span>انصراف و بازگشت</span>
+      </a>
+    </div>
+  </div>
+
+  <span id="fetch-status-badge" style="display: none; padding: 6px 14px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.1); color: #fff; margin-bottom: 18px;"></span>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="channel_url">لینک کانال استریم</label>
+        <input type="url" id="channel_url" name="channel_url" class="form-input" value="{{ streamer.channel_url }}" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="name">نام استریمر</label>
+        <input type="text" id="name" name="name" class="form-input" value="{{ streamer.name }}" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="platform">پلتفرم</label>
+        <select id="platform" name="platform" class="form-input">
+          <option value="Aparat" {% if streamer.platform == 'Aparat' %}selected{% endif %}>آپارات</option>
+          <option value="Kick" {% if streamer.platform == 'Kick' %}selected{% endif %}>کیک</option>
+          <option value="YouTube" {% if streamer.platform == 'YouTube' %}selected{% endif %}>یوتیوب</option>
+          <option value="Twitch" {% if streamer.platform == 'Twitch' %}selected{% endif %}>توییچ</option>
+          <option value="Other" {% if streamer.platform == 'Other' %}selected{% endif %}>سایر</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="category">دسته‌بندی (بازی استریم)</label>
+        <select id="category" name="category" class="form-input">
+          <option value="VMP" {% if streamer.category == 'VMP' %}selected{% endif %}>VMP (سرور One Tab) — نمایش در لیست زنده</option>
+          <option value="GTA V" {% if streamer.category == 'GTA V' %}selected{% endif %}>GTA V عمومی</option>
+          <option value="سایر بازی‌ها" {% if streamer.category == 'سایر بازی‌ها' %}selected{% endif %}>سایر بازی‌ها (مخفی در لیست VMP)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="viewers">تعداد بینندگان زنده</label>
+        <input type="number" id="viewers" name="viewers" class="form-input" value="{{ streamer.viewers }}" />
+      </div>
+
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label class="form-label" for="title">عنوان استریم / معرفی</label>
+        <input type="text" id="title" name="title" class="form-input" value="{{ streamer.title }}" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="thumbnail_url">لینک عکس کاور آنلاین</label>
+        <input type="url" id="thumbnail_url" name="thumbnail_url" class="form-input" value="{{ streamer.thumbnail_url }}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="avatar_url">لینک عکس آواتار آنلاین</label>
+        <input type="url" id="avatar_url" name="avatar_url" class="form-input" value="{{ streamer.avatar_url }}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="thumbnail_file">یا تعویض کاور با آپلود فایل جدید</label>
+        <input type="file" id="thumbnail_file" name="thumbnail_file" class="form-input" accept="image/*" />
+        {% if streamer.thumbnail_file %}
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">
+            فایل فعلی: <a href="{{ streamer.thumbnail_file.url }}" target="_blank" style="color: #fff; text-decoration: underline;">مشاهده تصویر</a>
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="avatar_file">یا تعویض آواتار با آپلود فایل جدید</label>
+        <input type="file" id="avatar_file" name="avatar_file" class="form-input" accept="image/*" />
+        {% if streamer.avatar_file %}
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">
+            فایل فعلی: <a href="{{ streamer.avatar_file.url }}" target="_blank" style="color: #fff; text-decoration: underline;">مشاهده تصویر</a>
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="grid-column: 1 / -1; display: flex; align-items: center; gap: 10px;">
+        <input type="checkbox" id="is_live" name="is_live" {% if streamer.is_live %}checked{% endif %} style="width: 18px; height: 18px;" />
+        <label for="is_live" style="color: #fff; font-size: 14px; font-weight: 700; margin: 0;">وضعیت آنلاین و در حال پخش زنده (LIVE Badge)</label>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 24px;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ icons.check|safe }}
+        <span>ذخیره تغییرات استریمر</span>
+      </button>
+      <a href="{% url 'admin_panel_streamers' %}" class="btn btn-secondary btn-sm">انصراف</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const refreshBtn = document.getElementById('btn-refresh-info');
+    const urlInput = document.getElementById('channel_url');
+    const statusBadge = document.getElementById('fetch-status-badge');
+
+    const nameInput = document.getElementById('name');
+    const platformSelect = document.getElementById('platform');
+    const categorySelect = document.getElementById('category');
+    const viewersInput = document.getElementById('viewers');
+    const titleInput = document.getElementById('title');
+    const thumbUrlInput = document.getElementById('thumbnail_url');
+    const avatarUrlInput = document.getElementById('avatar_url');
+    const isLiveCheckbox = document.getElementById('is_live');
+
+    refreshBtn.addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      statusBadge.style.display = 'inline-block';
+      statusBadge.textContent = 'در حال استعلام جدیدترین آمار زنده...';
+      refreshBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/streamer/fetch-info/?url=' + encodeURIComponent(url));
+        if (res.ok) {
+          const data = await res.json();
+          if (data.name) nameInput.value = data.name;
+          if (data.platform) platformSelect.value = data.platform;
+          if (data.title) titleInput.value = data.title;
+          if (typeof data.viewers !== 'undefined') viewersInput.value = data.viewers;
+          if (data.category) categorySelect.value = data.category === 'VMP' ? 'VMP' : 'سایر بازی‌ها';
+          if (data.thumbnail_url) thumbUrlInput.value = data.thumbnail_url;
+          if (data.avatar_url) avatarUrlInput.value = data.avatar_url;
+          if (typeof data.is_live !== 'undefined') isLiveCheckbox.checked = data.is_live;
+
+          statusBadge.textContent = 'اطلاعات زنده با موفقیت بروزرسانی شد! ✅';
+        } else {
+          statusBadge.textContent = 'خطا در دریافت اطلاعات';
+        }
+      } catch (e) {
+        statusBadge.textContent = 'عدم دسترسی به سرور استریم';
+      } finally {
+        refreshBtn.disabled = false;
+        setTimeout(() => { statusBadge.style.display = 'none'; }, 5000);
+      }
+    });
+  });
+</script>
+{% endblock %}

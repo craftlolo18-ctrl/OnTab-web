@@ -1,0 +1,145 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<!-- 100% Automatic Streamer Add Form (URL Only - No Manual Inputs) -->
+<div class="admin-form-card reveal" style="border-color: var(--border-hover); background: #0c0c0c;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <div class="badge" style="margin-bottom: 8px;">
+        {{ icons.activity|safe }}
+        <span>سیستم استعلام و همگام‌سازی خودکار</span>
+      </div>
+      <h2 style="font-size: 22px; color: #ffffff;">افزودن استریمر (فقط با وارد کردن لینک استریم)</h2>
+      <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.7; max-width: 750px;">
+        نیازی به وارد کردن دستی هیچ اطلاعاتی نیست! کافی است لینک لایو یا کانال استریمر (آپارات، کیک، توییچ و...) را وارد کنید. سیستم به صورت خودکار <strong>نام استریمر، عکس آواتار، کاور زنده، عنوان استریم، تعداد بینندگان و دسته‌بندی VMP</strong> را استخراج و ذخیره می‌کند.
+      </p>
+    </div>
+  </div>
+
+  <form method="post" id="auto-streamer-form">
+    {% csrf_token %}
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 300px;">
+        <input
+          type="url"
+          id="channel_url"
+          name="channel_url"
+          class="form-input"
+          style="padding: 14px 18px; font-size: 14.5px; background: #141414;"
+          placeholder="لینک استریم را وارد کنید... (مثال: https://www.aparat.com/itspedi/live یا https://kick.com/xqc)"
+          required
+          autofocus
+        />
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding: 12px 28px; font-size: 14px; white-space: nowrap;">
+        {{ icons.play|safe }}
+        <span>ثبت و همگام‌سازی زنده</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Streamers Live Table -->
+<div class="card reveal" style="padding: 30px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+    <div>
+      <h2 style="font-size: 20px;">استریمرهای ثبت‌شده سرور One Tab</h2>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+        استریمرهایی که بازی آن‌ها <strong>VMP</strong> باشد به صورت اتوماتیک در لیست استریم‌های زنده One Tab نمایش داده می‌شوند.
+      </p>
+    </div>
+
+    {% if streamers %}
+      <form method="post" action="{% url 'admin_panel_streamer_sync_all' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm" title="استعلام مجدد ویوها و لایو تمام استریمرها">
+          {{ icons.activity|safe }}
+          <span>همگام‌سازی زنده همه استریمرها</span>
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if streamers %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>کاور / آواتار</th>
+            <th>نام استریمر</th>
+            <th>پلتفرم</th>
+            <th>دسته‌بندی (بازی)</th>
+            <th>عنوان زنده استریم</th>
+            <th>بینندگان آنلاین</th>
+            <th>وضعیت لایو</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in streamers %}
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <img src="{{ s.get_avatar_url }}" alt="{{ s.name }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-hover);" />
+                </div>
+              </td>
+              <td>
+                <a href="{{ s.channel_url }}" target="_blank" style="color: #ffffff; font-weight: 800;">
+                  {{ s.name }} ↗
+                </a>
+              </td>
+              <td>{{ s.platform }}</td>
+              <td>
+                {% if s.is_vmp %}
+                  <span style="font-size: 11px; padding: 3px 10px; border-radius: var(--radius-pill); background: #ffffff; color: #000000; font-weight: 800;">
+                    VMP ✅
+                  </span>
+                {% else %}
+                  <span style="font-size: 11px; padding: 3px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.06); color: var(--text-muted);">
+                    {{ s.category }}
+                  </span>
+                {% endif %}
+              </td>
+              <td style="max-width: 250px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ s.title }}">
+                {{ s.title }}
+              </td>
+              <td>
+                <strong style="font-size: 15px; color: #ffffff;">{{ s.viewers }}</strong> نفر
+              </td>
+              <td>
+                <span style="font-size: 11px; padding: 3px 10px; border-radius: var(--radius-pill); {% if s.is_live %}background:#ffffff; color:#000; font-weight:800;{% else %}background:rgba(255,255,255,0.05); color:var(--text-muted);{% endif %}">
+                  {% if s.is_live %}LIVE{% else %}آفلاین{% endif %}
+                </span>
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <!-- Live Single Sync Button -->
+                  <form method="post" action="{% url 'admin_panel_streamer_sync' s.id %}" style="display: inline;" title="بروزرسانی آمار زنده">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 11px;">
+                      {{ icons.activity|safe }}
+                    </button>
+                  </form>
+                  <!-- Delete Button -->
+                  <form method="post" action="{% url 'admin_panel_streamers_delete' s.id %}" style="display: inline;" onsubmit="return confirm('آیا از حذف این استریمر مطمئن هستید؟')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger" style="padding: 4px 10px; font-size: 11px;">حذف</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 50px 20px; color: var(--text-secondary);">
+      <div style="margin-bottom: 12px; opacity: 0.4;">
+        {{ icons.play|safe }}
+      </div>
+      <h3 style="font-size: 18px; margin-bottom: 6px; color: #fff;">هنوز استریمری ثبت نشده است</h3>
+      <p style="font-size: 13.5px;">کافی است لینک استریم یک کاربر را در کادر بالا وارد کرده و کلید ثبت را بزنید.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

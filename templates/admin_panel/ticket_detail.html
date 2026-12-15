@@ -1,0 +1,79 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<div class="card reveal" style="padding: 30px; margin-bottom: 30px;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+    <div>
+      <span style="font-size: 13px; color: var(--text-muted);">
+        تیکت شماره #{{ ticket.id }} • ثبت‌شده توسط: <strong>{{ ticket.user.username }}</strong>
+      </span>
+      <h2 style="font-size: 24px; color: #fff; margin-top: 4px;">{{ ticket.title }}</h2>
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <span style="font-size: 11px; padding: 3px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.08); color: #fff;">
+          {{ ticket.get_category_display }}
+        </span>
+        <span style="font-size: 11px; padding: 3px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.08); color: #fff;">
+          اولویت: {{ ticket.get_priority_display }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Status Change Form -->
+    <form method="post" style="display: flex; gap: 10px; align-items: center;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_status" />
+      <select name="status" class="form-input" style="width: auto; padding: 6px 12px; font-size: 13px;">
+        <option value="open" {% if ticket.status == 'open' %}selected{% endif %}>در انتظار بررسی</option>
+        <option value="answered" {% if ticket.status == 'answered' %}selected{% endif %}>پاسخ داده شده</option>
+        <option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>بسته شده</option>
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">
+        تغییر وضعیت
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Conversation Thread -->
+<div style="display: flex; flex-direction: column; gap: 18px; margin-bottom: 30px;">
+  {% for msg in ticket.messages.all %}
+    <div class="card reveal" style="padding: 24px; {% if msg.is_staff %}background: #141414; border-color: var(--border-white);{% else %}background: #090909; border-color: var(--border-card);{% endif %}">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <strong style="color: #ffffff;">{{ msg.sender.username }}</strong>
+          {% if msg.is_staff %}
+            <span class="admin-gold-badge" style="font-size: 10px; padding: 2px 8px;">
+              کادر مدیریت One Tab
+            </span>
+          {% else %}
+            <span style="font-size: 11px; color: var(--text-muted);">بازیکن / کاربر</span>
+          {% endif %}
+        </div>
+        <span style="font-size: 12px; color: var(--text-muted);">{{ msg.created_at|date:"Y/m/d H:i" }}</span>
+      </div>
+      <div style="font-size: 14px; line-height: 1.8; color: var(--text-primary); white-space: pre-wrap;">{{ msg.message }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Staff Reply Box -->
+<div class="card hover-glow reveal" style="padding: 30px;">
+  <h3 style="font-size: 18px; margin-bottom: 14px;">ارسال پاسخ رسمی کادر مدیریت</h3>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="reply" />
+    <div class="form-group">
+      <textarea name="reply_text" class="form-input" rows="5" placeholder="متن پاسخ رسمی مدیریت را وارد نمایید..." required style="resize: vertical;"></textarea>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ icons.check|safe }}
+        <span>ارسال پاسخ و علامت‌گذاری به عنوان پاسخ‌داده‌شده</span>
+      </button>
+      <a href="{% url 'admin_panel_tickets' %}" class="btn btn-secondary btn-sm">
+        بازگشت به لیست تیکت‌ها
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
