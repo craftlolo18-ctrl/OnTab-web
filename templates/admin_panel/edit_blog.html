@@ -1,0 +1,70 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<div class="admin-form-card reveal">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 22px;">ویرایش مطلب وبلاگ / پچ‌نوت</h2>
+    <a href="{% url 'admin_panel_blog' %}" class="btn btn-secondary btn-sm">
+      {{ icons.arrow_left|safe }}
+      <span>انصراف و بازگشت</span>
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان مطلب</label>
+        <input type="text" id="title" name="title" class="form-input" value="{{ post.title }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category">دسته‌بندی</label>
+        <select id="category" name="category" class="form-input">
+          <option value="آپدیت‌ها" {% if post.category == 'آپدیت‌ها' %}selected{% endif %}>آپدیت‌ها</option>
+          <option value="رویدادها" {% if post.category == 'رویدادها' %}selected{% endif %}>رویدادها</option>
+          <option value="آموزش‌ها" {% if post.category == 'آموزش‌ها' %}selected{% endif %}>آموزش‌ها</option>
+          <option value="اطلاعیه‌ها" {% if post.category == 'اطلاعیه‌ها' %}selected{% endif %}>اطلاعیه‌ها</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="cover_file">تعویض عکس کاور (آپلود فایل جدید)</label>
+        <input type="file" id="cover_file" name="cover_file" class="form-input" accept="image/*" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cover_image">یا لینک تصویر آنلاین</label>
+        <input type="url" id="cover_image" name="cover_image" class="form-input" value="{{ post.cover_image }}" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="read_time">زمان تخمینی مطالعه</label>
+        <input type="text" id="read_time" name="read_time" class="form-input" value="{{ post.read_time }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="summary">خلاصه کوتاه مطلب</label>
+      <textarea id="summary" name="summary" class="form-input" rows="2" required>{{ post.summary }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="content">متن کامل مطلب / یادداشت تغییرات</label>
+      <textarea id="content" name="content" class="form-input" rows="10" required style="resize: vertical;">{{ post.content }}</textarea>
+    </div>
+
+    <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+      <input type="checkbox" id="is_published" name="is_published" {% if post.is_published %}checked{% endif %} style="width: 18px; height: 18px;" />
+      <label for="is_published" style="color: #fff; font-size: 14px; font-weight: 700; margin: 0;">وضعیت انتشار عمومی در سایت</label>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 24px;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ icons.check|safe }}
+        <span>ذخیره تغییرات مطلب</span>
+      </button>
+      <a href="{% url 'admin_panel_blog' %}" class="btn btn-secondary btn-sm">انصراف</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<!-- Add Blog Post Form -->
+<div class="admin-form-card reveal">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">انتشار مطلب جدید در وبلاگ / پچ‌نوت</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add" />
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان مطلب</label>
+        <input type="text" id="title" name="title" class="form-input" placeholder="مثال: رونمایی از پچ جدید خودروها" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category">دسته‌بندی</label>
+        <select id="category" name="category" class="form-input">
+          <option value="آپدیت‌ها">آپدیت‌ها</option>
+          <option value="رویدادها">رویدادها</option>
+          <option value="آموزش‌ها">آموزش‌ها</option>
+          <option value="اطلاعیه‌ها">اطلاعیه‌ها</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="cover_file">آپلود عکس کاور مقاله (فایل)</label>
+        <input type="file" id="cover_file" name="cover_file" class="form-input" accept="image/*" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cover_image">یا لینک تصویر آنلاین</label>
+        <input type="url" id="cover_image" name="cover_image" class="form-input" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="read_time">زمان تخمینی مطالعه</label>
+        <input type="text" id="read_time" name="read_time" class="form-input" value="۴ دقیقه" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="summary">خلاصه کوتاه مطلب</label>
+      <textarea id="summary" name="summary" class="form-input" rows="2" placeholder="خلاصه برای نمایش در کارت..." required></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="content">متن کامل مطلب / یادداشت تغییرات</label>
+      <textarea id="content" name="content" class="form-input" rows="8" placeholder="متن کامل خبر، ویژگی‌های پچ و توضیحات..." required style="resize: vertical;"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+      {{ icons.plus|safe }}
+      <span>انتشار مطلب</span>
+    </button>
+  </form>
+</div>
+
+<!-- Blog Posts List -->
+<div class="card reveal" style="padding: 30px;">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">مطالب منتشر شده در وبلاگ</h2>
+
+  {% if posts %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>تصویر</th>
+            <th>عنوان</th>
+            <th>دسته‌بندی</th>
+            <th>نویسنده</th>
+            <th>وضعیت</th>
+            <th>تاریخ</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in posts %}
+            <tr>
+              <td>
+                <img src="{{ p.get_cover_url }}" alt="{{ p.title }}" style="width: 44px; height: 30px; border-radius: 4px; object-fit: cover;" />
+              </td>
+              <td>
+                <a href="{% url 'blog_detail' p.slug %}" target="_blank" style="color: #fff; font-weight: 700;">
+                  {{ p.title }} ↗
+                </a>
+              </td>
+              <td>{{ p.category }}</td>
+              <td>{{ p.author }}</td>
+              <td>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: var(--radius-pill); {% if p.is_published %}background:#ffffff; color:#000; font-weight:800;{% else %}background:rgba(255,255,255,0.06); color:var(--text-muted);{% endif %}">
+                  {% if p.is_published %}منتشر شده{% else %}پیش‌نویس{% endif %}
+                </span>
+              </td>
+              <td style="font-size: 12px; color: var(--text-muted);">{{ p.created_at|date:"Y/m/d" }}</td>
+              <td style="display: flex; gap: 8px; align-items: center;">
+                <a href="{% url 'admin_panel_blog_edit' p.id %}" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                  {{ icons.edit|safe }}
+                  <span>ویرایش</span>
+                </a>
+                <form method="post" action="{% url 'admin_panel_blog_delete' p.id %}" style="display: inline;" onsubmit="return confirm('آیا از حذف این مطلب مطمئن هستید؟')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-danger">حذف</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="text-align: center; color: var(--text-secondary); padding: 30px;">هنوز مطلبی در وبلاگ منتشر نشده است.</p>
+  {% endif %}
+</div>
+{% endblock %}

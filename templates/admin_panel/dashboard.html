@@ -1,0 +1,86 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<!-- Stats Overview Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 40px;" class="reveal">
+  <div class="card hover-glow">
+    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px;">تیکت‌های باز</span>
+    <strong style="font-size: 32px; color: #ffffff;">{{ open_tickets_count }}</strong>
+    <span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 4px;">از مجموع {{ total_tickets }} تیکت</span>
+  </div>
+
+  <div class="card hover-glow">
+    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px;">استریمرهای فعال</span>
+    <strong style="font-size: 32px; color: #ffffff;">{{ streamers_count }}</strong>
+    <span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 4px;">نمایش در صفحه استریم</span>
+  </div>
+
+  <div class="card hover-glow">
+    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px;">مطالب وبلاگ</span>
+    <strong style="font-size: 32px; color: #ffffff;">{{ posts_count }}</strong>
+    <span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 4px;">منتشر شده</span>
+  </div>
+
+  <div class="card hover-glow">
+    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px;">اعضای کادر</span>
+    <strong style="font-size: 32px; color: #ffffff;">{{ team_count }}</strong>
+    <span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 4px;">مدیران و توسعه‌دهندگان</span>
+  </div>
+
+  <div class="card hover-glow">
+    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px;">قوانین ثبت‌شده</span>
+    <strong style="font-size: 32px; color: #ffffff;">{{ rules_count }}</strong>
+    <span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 4px;">در ۳ دسته‌بندی</span>
+  </div>
+</div>
+
+<!-- Quick Action Shortcuts -->
+<div class="card reveal" style="padding: 30px; margin-bottom: 40px;">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">دسترسی‌های سریع مدیریتی</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+    <a href="{% url 'admin_panel_tickets' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+      {{ icons.ticket|safe }}
+      <span>رسیدگی به تیکت‌های بازیکنان</span>
+    </a>
+    <a href="{% url 'admin_panel_streamers' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+      {{ icons.play|safe }}
+      <span>افزودن استریمر جدید</span>
+    </a>
+    <a href="{% url 'admin_panel_blog' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+      {{ icons.tag|safe }}
+      <span>انتشار مطلب / پچ‌نوت</span>
+    </a>
+    <a href="{% url 'admin_panel_rules' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+      {{ icons.book|safe }}
+      <span>آپلود PDF قوانین سرور</span>
+    </a>
+  </div>
+</div>
+
+<!-- Pending Tickets Preview -->
+<div class="card reveal" style="padding: 30px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="font-size: 20px;">تیکت‌های نیازمند پاسخ فوری</h2>
+    <a href="{% url 'admin_panel_tickets' %}" class="btn btn-secondary btn-sm">مشاهده همه ↗</a>
+  </div>
+
+  {% if pending_tickets %}
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for t in pending_tickets %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); border-radius: var(--radius-md); flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 12px; color: var(--text-muted);">#{{ t.id }} • {{ t.user.username }}</span>
+            <div style="font-size: 15px; font-weight: 700; color: #fff;">{{ t.title }}</div>
+            <span style="font-size: 11px; color: var(--text-secondary);">{{ t.get_category_display }} • اولویت: {{ t.get_priority_display }}</span>
+          </div>
+          <a href="{% url 'admin_panel_ticket_detail' t.id %}" class="btn btn-primary btn-sm">
+            پاسخ دادن ↗
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color: var(--text-secondary); text-align: center; padding: 20px;">تیکت بازی در صف انتظار وجود ندارد.</p>
+  {% endif %}
+</div>
+{% endblock %}

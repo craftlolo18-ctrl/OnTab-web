@@ -1,0 +1,79 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<!-- Add Feature Form -->
+<div class="admin-form-card reveal">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">افزودن ویژگی فنی جدید به سرور</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add" />
+    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="pillar_number">شماره ستون / شناسه</label>
+        <input type="text" id="pillar_number" name="pillar_number" class="form-input" value="01" placeholder="مثال: 01" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان ویژگی</label>
+        <input type="text" id="title" name="title" class="form-input" placeholder="مثال: فریمورک اختصاصی و بهینه" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="order">ترتیب نمایش</label>
+        <input type="number" id="order" name="order" class="form-input" value="1" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">توضیحات و مشخصات فنی</label>
+      <textarea id="description" name="description" class="form-input" rows="4" placeholder="توضیحات کامل در خصوص این قابلیت سرور..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+      {{ icons.plus|safe }}
+      <span>ثبت ویژگی فنی</span>
+    </button>
+  </form>
+</div>
+
+<!-- Features List -->
+<div class="card reveal" style="padding: 30px;">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">ویژگی‌های ثبت‌شده برای سرور One Tab</h2>
+
+  {% if features %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>شماره</th>
+            <th>عنوان</th>
+            <th>توضیحات</th>
+            <th>ترتیب</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in features %}
+            <tr>
+              <td><strong>{{ f.pillar_number }}</strong></td>
+              <td><strong>{{ f.title }}</strong></td>
+              <td style="max-width: 400px; font-size: 13px; color: var(--text-secondary);">{{ f.description|truncatewords:20 }}</td>
+              <td>{{ f.order }}</td>
+              <td style="display: flex; gap: 8px; align-items: center;">
+                <a href="{% url 'admin_panel_features_edit' f.id %}" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                  {{ icons.edit|safe }}
+                  <span>ویرایش</span>
+                </a>
+                <form method="post" action="{% url 'admin_panel_features_delete' f.id %}" style="display: inline;" onsubmit="return confirm('آیا از حذف این ویژگی مطمئن هستید؟')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-danger">حذف</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="text-align: center; color: var(--text-secondary); padding: 30px;">هنوز ویژگی ثبت نشده است.</p>
+  {% endif %}
+</div>
+{% endblock %}

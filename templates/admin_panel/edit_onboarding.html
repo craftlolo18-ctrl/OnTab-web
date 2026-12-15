@@ -1,0 +1,55 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<div class="admin-form-card reveal">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 22px;">ویرایش مرحله آموزش ورود</h2>
+    <a href="{% url 'admin_panel_onboarding' %}" class="btn btn-secondary btn-sm">
+      {{ icons.arrow_left|safe }}
+      <span>انصراف و بازگشت</span>
+    </a>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="step_number">عنوان گام / برچسب</label>
+        <input type="text" id="step_number" name="step_number" class="form-input" value="{{ step.step_number }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان مرحله</label>
+        <input type="text" id="title" name="title" class="form-input" value="{{ step.title }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="order">ترتیب</label>
+        <input type="number" id="order" name="order" class="form-input" value="{{ step.order }}" />
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="action_text">متن دکمه عملیات</label>
+        <input type="text" id="action_text" name="action_text" class="form-input" value="{{ step.action_text }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="action_url">لینک دکمه عملیات</label>
+        <input type="text" id="action_url" name="action_url" class="form-input" value="{{ step.action_url }}" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">توضیحات راهنما</label>
+      <textarea id="description" name="description" class="form-input" rows="4" required style="resize: vertical;">{{ step.description }}</textarea>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 24px;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ icons.check|safe }}
+        <span>ذخیره تغییرات مرحله</span>
+      </button>
+      <a href="{% url 'admin_panel_onboarding' %}" class="btn btn-secondary btn-sm">انصراف</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

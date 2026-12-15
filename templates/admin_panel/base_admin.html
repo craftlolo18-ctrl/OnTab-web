@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  .admin-gold-badge {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #000000;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .admin-nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: #0e0e0e;
+    border: 1px solid var(--border-card);
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    overflow-x: auto;
+    margin-bottom: 30px;
+  }
+  .admin-tab-link {
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .admin-tab-link:hover, .admin-tab-link.active {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  }
+  .admin-form-card {
+    background: #0c0c0c;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    margin-bottom: 40px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .admin-table th {
+    text-align: right;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-card);
+  }
+  .admin-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+  .btn-danger {
+    background: rgba(255, 75, 75, 0.15);
+    color: #ff6b6b;
+    border: 1px solid rgba(255, 75, 75, 0.3);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-danger:hover {
+    background: #ff4b4b;
+    color: #ffffff;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <!-- Admin Top Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 30px;" class="reveal">
+      <div>
+        <div class="admin-gold-badge" style="margin-bottom: 8px;">
+          {{ icons.shield|safe }}
+          <span>پنل مدیریت سرور One Tab</span>
+        </div>
+        <h1 style="font-size: 28px; font-weight: 900; color: #ffffff;">مدیریت محتوا، تیکت‌ها و تنظیمات</h1>
+      </div>
+
+      <div style="display: flex; gap: 12px;">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+          {{ icons.arrow_left|safe }}
+          <span>بازگشت به پنل کاربری</span>
+        </a>
+        <a href="/admin/" target="_blank" class="btn btn-secondary btn-sm" title="پنل سیستمی جنگو">
+          {{ icons.external|safe }}
+          <span>Django Admin ↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-nav-tabs reveal">
+      <a href="{% url 'admin_panel_dashboard' %}" class="admin-tab-link {% if request.resolver_match.url_name == 'admin_panel_dashboard' %}active{% endif %}">
+        داشبورد و آمار
+      </a>
+      <a href="{% url 'admin_panel_tickets' %}" class="admin-tab-link {% if 'tickets' in request.path %}active{% endif %}">
+        تیکت‌های بازیکنان
+      </a>
+      <a href="{% url 'admin_panel_streamers' %}" class="admin-tab-link {% if 'streamers' in request.path %}active{% endif %}">
+        استریمرها
+      </a>
+      <a href="{% url 'admin_panel_team' %}" class="admin-tab-link {% if 'team' in request.path %}active{% endif %}">
+        اعضای تیم
+      </a>
+      <a href="{% url 'admin_panel_blog' %}" class="admin-tab-link {% if 'blog' in request.path %}active{% endif %}">
+        وبلاگ و اطلاعیه‌ها
+      </a>
+      <a href="{% url 'admin_panel_features' %}" class="admin-tab-link {% if 'features' in request.path %}active{% endif %}">
+        ویژگی‌های سرور
+      </a>
+      <a href="{% url 'admin_panel_onboarding' %}" class="admin-tab-link {% if 'onboarding' in request.path %}active{% endif %}">
+        مراحل آموزش ورود
+      </a>
+      <a href="{% url 'admin_panel_rules' %}" class="admin-tab-link {% if 'rules' in request.path %}active{% endif %}">
+        قوانین و PDF
+      </a>
+    </div>
+
+    <!-- Admin Body -->
+    {% block admin_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

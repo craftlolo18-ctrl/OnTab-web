@@ -1,0 +1,94 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block admin_content %}
+<!-- Add Onboarding Step Form -->
+<div class="admin-form-card reveal">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">افزودن مرحله جدید به آموزش ورود به سرور</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add" />
+    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="step_number">عنوان گام / برچسب</label>
+        <input type="text" id="step_number" name="step_number" class="form-input" value="قدم اول" placeholder="مثال: قدم اول" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="title">عنوان مرحله</label>
+        <input type="text" id="title" name="title" class="form-input" placeholder="مثال: دانلود کلاینت VMP" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="order">ترتیب</label>
+        <input type="number" id="order" name="order" class="form-input" value="1" />
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label" for="action_text">متن دکمه عملیات</label>
+        <input type="text" id="action_text" name="action_text" class="form-input" value="دانلود کلاینت VMP" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="action_url">لینک دکمه عملیات</label>
+        <input type="text" id="action_url" name="action_url" class="form-input" value="https://vmp.ir" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">توضیحات راهنما</label>
+      <textarea id="description" name="description" class="form-input" rows="3" placeholder="توضیحاتی که کاربر باید برای این قدم بداند..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">
+      {{ icons.plus|safe }}
+      <span>ثبت مرحله آموزش ورود</span>
+    </button>
+  </form>
+</div>
+
+<!-- Onboarding Steps List -->
+<div class="card reveal" style="padding: 30px;">
+  <h2 style="font-size: 20px; margin-bottom: 20px;">مراحل آموزش ورود فعال در سایت</h2>
+
+  {% if steps %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>گام</th>
+            <th>عنوان</th>
+            <th>دکمه و لینک</th>
+            <th>ترتیب</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in steps %}
+            <tr>
+              <td><strong>{{ s.step_number }}</strong></td>
+              <td><strong>{{ s.title }}</strong></td>
+              <td>
+                <a href="{{ s.action_url }}" target="_blank" style="color: #ffffff; text-decoration: underline;">
+                  {{ s.action_text }} ↗
+                </a>
+              </td>
+              <td>{{ s.order }}</td>
+              <td style="display: flex; gap: 8px; align-items: center;">
+                <a href="{% url 'admin_panel_onboarding_edit' s.id %}" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                  {{ icons.edit|safe }}
+                  <span>ویرایش</span>
+                </a>
+                <form method="post" action="{% url 'admin_panel_onboarding_delete' s.id %}" style="display: inline;" onsubmit="return confirm('آیا از حذف این مرحله مطمئن هستید؟')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-danger">حذف</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="text-align: center; color: var(--text-secondary); padding: 30px;">هنوز مرحله‌ای ثبت نشده است.</p>
+  {% endif %}
+</div>
+{% endblock %}
