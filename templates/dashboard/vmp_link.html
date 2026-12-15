@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container" style="max-width: 860px;">
+    <!-- Top Breadcrumb -->
+    <div style="margin-bottom: 24px;" class="reveal">
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+        {{ icons.arrow_left|safe }}
+        <span>بازگشت به پنل کاربری</span>
+      </a>
+    </div>
+
+    <div class="section-header reveal" style="text-align: right; margin-bottom: 40px;">
+      <div class="badge">{{ icons.link|safe }} همگام‌سازی سرور بازی</div>
+      <h1 class="section-title">اتصال اکانت وب‌سایت به کلاینت VMP</h1>
+      <p class="section-desc">
+        با متصل کردن اکانت خود، آمار کاراکتر، دارایی‌ها و وضعیت وایت‌لیست شما مستقیماً بین سایت و بازی همگام می‌شود.
+      </p>
+    </div>
+
+    <!-- In-Game Link Code Instructions Card -->
+    <div class="card reveal" style="border-color: var(--border-white); background: #0c0c0c; margin-bottom: 36px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+        <div>
+          <span style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">
+            روش اول: دستور تایید خودکار در کنسول F8 درون بازی:
+          </span>
+          <code style="font-family: monospace; font-size: 20px; font-weight: 700; color: #ffffff; background: #161616; padding: 8px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-hover); display: inline-block;">
+            /linkweb {{ profile.link_code }}
+          </code>
+        </div>
+        <div style="font-size: 13px; color: var(--text-muted); max-width: 300px; line-height: 1.7;">
+          کافی است پس از ورود به سرور، کلید F8 را فشرده و این دستور را وارد کنید تا اتصال به صورت خودکار برقرار شود.
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Link Form -->
+    <div class="card hover-glow reveal" style="padding: 36px; margin-bottom: 40px;">
+      <h2 style="font-size: 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+        {{ icons.settings|safe }}
+        <span>روش دوم: اتصال دستی با مشخصات کاراکتر</span>
+      </h2>
+
+      <form method="post" action="{% url 'dashboard_vmp' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="character_name">نام و نام خانوادگی کاراکتر درون بازی</label>
+          <input type="text" id="character_name" name="character_name" class="form-input" value="{{ profile.character_name|default:'' }}" placeholder="مثال: Armin_Rad" required />
+          <span style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: block;">
+            دقیقاً مطابق با نام پرونده ثبت‌شده در اداره ثبت احوال سرور
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="vmp_license">شناسه یا لایسنس کلاینت VMP</label>
+          <input type="text" id="vmp_license" name="vmp_license" class="form-input" value="{{ profile.vmp_license|default:'' }}" placeholder="مثال: vmp:1100001abcdef99" required />
+          <span style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: block;">
+            می‌توانید شناسه کلاینت خود را در بخش تنظیمات لانچر VMP مشاهده کنید.
+          </span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+          ذخیره و همگام‌سازی اکانت VMP
+        </button>
+      </form>
+    </div>
+
+    <!-- Connected Stats Preview (if linked) -->
+    {% if profile.status == 'linked' %}
+      <div class="card reveal" style="padding: 30px; background: rgba(255,255,255,0.02);">
+        <h3 style="font-size: 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+          {{ icons.check|safe }}
+          <span>اطلاعات همگام‌شده کاراکتر (زنده از سرور)</span>
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; font-size: 14px;">
+          <div>
+            <span style="color: var(--text-muted); display: block; margin-bottom: 4px;">نام کاراکتر:</span>
+            <strong style="font-size: 16px; color: #fff;">{{ profile.character_name }}</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted); display: block; margin-bottom: 4px;">شغل / فکشن:</span>
+            <strong style="font-size: 16px; color: #fff;">{{ profile.job }}</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted); display: block; margin-bottom: 4px;">موجودی بانک:</span>
+            <strong style="font-size: 16px; color: #fff;">{{ profile.bank }}</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted); display: block; margin-bottom: 4px;">مجموع ساعات بازی:</span>
+            <strong style="font-size: 16px; color: #fff;">{{ profile.playtime_hours }} ساعت</strong>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

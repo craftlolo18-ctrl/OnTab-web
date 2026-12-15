@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container" style="max-width: 800px;">
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 24px;" class="reveal">
+      <a href="{% url 'dashboard_tickets' %}" class="btn btn-secondary btn-sm">
+        {{ icons.arrow_left|safe }}
+        <span>بازگشت به لیست تیکت‌ها</span>
+      </a>
+    </div>
+
+    <div class="section-header reveal" style="text-align: right; margin-bottom: 36px;">
+      <div class="badge">{{ icons.plus|safe }} فرم ارسال درخواست</div>
+      <h1 class="section-title">ثبت تیکت جدید در One Tab</h1>
+      <p class="section-desc">
+        درخواست خود را با ذکر دقیق جزئیات ارسال کنید تا کادر مدیریت در سریع‌ترین زمان ممکن پاسخ دهند.
+      </p>
+    </div>
+
+    <div class="card hover-glow reveal" style="padding: 36px;">
+      <form method="post" action="{% url 'dashboard_new_ticket' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="category">نوع درخواست / بخش مربوطه</label>
+          <select id="category" name="category" class="form-input" required>
+            <option value="media">درخواست رول مدیا / استریمر (Aparat, YouTube, Kick)</option>
+            <option value="vmp">مشکل اتصال کلاینت VMP یا همگام‌سازی اکانت</option>
+            <option value="unban">درخواست تجدیدنظر محرومیت کاراکتر (آنبن)</option>
+            <option value="bug">گزارش باگ سرور یا تخلف بازیکن دیگر</option>
+            <option value="general">پشتیبانی عمومی و سوالات اداری</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="priority">میزان اولویت</label>
+          <select id="priority" name="priority" class="form-input" required>
+            <option value="medium">متوسط (روال عادی)</option>
+            <option value="low">عادی / غیرفوری</option>
+            <option value="urgent">فوری (مشکل حاد ورود یا اکسپلویت)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="title">عنوان یا موضوع تیکت</label>
+          <input type="text" id="title" name="title" class="form-input" placeholder="مثال: درخواست رول استریمر آپارات با ۳۰۰ بیننده میانگین" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="message">شرح کامل درخواست یا مشکل</label>
+          <textarea id="message" name="message" class="form-input" rows="7" placeholder="لطفاً توضیحات کامل، لینک کانال یا شواهد مورد نیاز را به روشنی بنویسید..." required style="resize: vertical;"></textarea>
+          <span style="font-size: 12px; color: var(--text-muted); margin-top: 6px; display: block;">
+            نکته برای درخواست مدیا: حتماً لینک کانال آپارات، یوتیوب یا کیک و تعداد ساعات لایو استریم در سرور را ذکر فرمایید.
+          </span>
+        </div>
+
+        <div style="display: flex; gap: 14px; margin-top: 24px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            {{ icons.check|safe }}
+            <span>ارسال تیکت به مدیریت</span>
+          </button>
+          <a href="{% url 'dashboard_tickets' %}" class="btn btn-secondary">
+            انصراف
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">{{ icons.tag|safe }} مقالات و اطلاعیه‌ها</div>
+      <h1 class="section-title">وبلاگ و یادداشت‌های تغییرات One Tab</h1>
+      <p class="section-desc">
+        جدیدترین آپدیت‌های فنی، آموزش‌های رول‌پلی، گزارش رویدادها و اخبار مهم جامعه One Tab.
+      </p>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap;" class="reveal">
+      <a href="{% url 'blog_list' %}" class="rule-tab-btn {% if not selected_category %}active{% endif %}">
+        همه مطالب
+      </a>
+      <a href="{% url 'blog_list' %}?category=آپدیت‌ها" class="rule-tab-btn {% if selected_category == 'آپدیت‌ها' %}active{% endif %}">
+        آپدیت‌ها
+      </a>
+      <a href="{% url 'blog_list' %}?category=رویدادها" class="rule-tab-btn {% if selected_category == 'رویدادها' %}active{% endif %}">
+        رویدادها
+      </a>
+      <a href="{% url 'blog_list' %}?category=آموزش‌ها" class="rule-tab-btn {% if selected_category == 'آموزش‌ها' %}active{% endif %}">
+        آموزش‌ها
+      </a>
+    </div>
+
+    <!-- Articles Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px;">
+      {% for post in posts %}
+        <article class="card hover-glow reveal">
+          <div style="height: 200px; margin: -32px -32px 20px -32px; overflow: hidden; position: relative;">
+            <img src="{{ post.get_cover_url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;" loading="lazy" />
+            <span style="position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); padding: 4px 12px; border-radius: var(--radius-pill); font-size: 11px; color: #fff;">
+              {{ post.category }}
+            </span>
+          </div>
+
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            {{ icons.clock|safe }}
+            <span>{{ post.created_at|date:"Y/m/d" }}</span>
+            <span>•</span>
+            <span>زمان مطالعه: {{ post.read_time }}</span>
+          </div>
+
+          <h2 style="font-size: 20px; margin-bottom: 12px; line-height: 1.4;">
+            <a href="{% url 'blog_detail' post.slug %}" style="color: #ffffff;">{{ post.title }}</a>
+          </h2>
+
+          <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
+            {{ post.summary }}
+          </p>
+
+          <a href="{% url 'blog_detail' post.slug %}" class="btn btn-secondary btn-sm" style="width: 100%;">
+            <span>مطالعه کامل مطلب</span>
+            {{ icons.arrow_left|safe }}
+          </a>
+        </article>
+      {% empty %}
+        <div class="card reveal" style="grid-column: 1 / -1; text-align: center; padding: 70px 20px;">
+          <div style="margin-bottom: 16px; opacity: 0.4;">
+            {{ icons.tag|safe }}
+          </div>
+          <h2 style="font-size: 20px; margin-bottom: 8px; color: #fff;">هنوز مطلبی در وبلاگ منتشر نشده است</h2>
+          <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px;">
+            به‌زودی اطلاعیه‌ها و یادداشت‌های تغییرات سرور در این بخش قرار خواهد گرفت.
+          </p>
+          {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'admin_panel_blog' %}" class="btn btn-primary btn-sm">
+              {{ icons.plus|safe }}
+              <span>انتشار اولین مطلب در پنل ادمین</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

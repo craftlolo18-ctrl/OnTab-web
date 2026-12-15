@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container" style="max-width: 860px;">
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 24px;" class="reveal">
+      <a href="{% url 'dashboard_tickets' %}" class="btn btn-secondary btn-sm">
+        {{ icons.arrow_left|safe }}
+        <span>بازگشت به لیست تیکت‌ها</span>
+      </a>
+    </div>
+
+    <!-- Ticket Summary Card -->
+    <div class="card reveal" style="padding: 28px; margin-bottom: 30px; border-color: var(--border-hover);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+        <div>
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">
+            تیکت شماره #{{ ticket.id }} • ثبت‌شده در: {{ ticket.created_at|date:"Y/m/d - H:i" }}
+          </div>
+          <h1 style="font-size: 22px; font-weight: 800; color: #ffffff;">{{ ticket.title }}</h1>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <span style="font-size: 12px; padding: 4px 12px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.06); color: #fff;">
+            {{ ticket.get_category_display }}
+          </span>
+          <span style="font-size: 12px; padding: 4px 12px; border-radius: var(--radius-pill); {% if ticket.status == 'open' %}background: #ffffff; color: #000; font-weight: 700;{% elif ticket.status == 'answered' %}background: #222; color: #fff; border: 1px solid var(--border-white);{% else %}background: rgba(255,255,255,0.04); color: var(--text-muted);{% endif %}">
+            {{ ticket.get_status_display }}
+          </span>
+          {% if ticket.status != 'closed' %}
+            <form method="post" action="{% url 'dashboard_ticket_detail' ticket.id %}" style="display: inline;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="close" />
+              <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('آیا از بستن این تیکت مطمئن هستید؟')">
+                بستن تیکت
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Conversation Thread -->
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px;">
+      {% for msg in ticket.messages.all %}
+        <div class="card reveal" style="padding: 24px; {% if msg.is_staff %}background: #141414; border-color: var(--border-white);{% else %}background: #090909; border-color: var(--border-card);{% endif %}">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="width: 32px; height: 32px; border-radius: 50%; background: {% if msg.is_staff %}#ffffff; color: #000;{% else %}rgba(255,255,255,0.08); color: #fff;{% endif %} display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;">
+                {{ msg.sender.username|slice:":1"|upper }}
+              </span>
+              <div>
+                <strong style="color: #ffffff; font-size: 15px;">{{ msg.sender.username }}</strong>
+                {% if msg.is_staff %}
+                  <span style="font-size: 11px; padding: 2px 8px; border-radius: var(--radius-pill); background: #ffffff; color: #000000; font-weight: 800; margin-right: 6px;">
+                    کادر مدیریت One Tab
+                  </span>
+                {% else %}
+                  <span style="font-size: 11px; color: var(--text-muted); margin-right: 6px;">
+                    ارسال‌کننده تیکت
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <span style="font-size: 12px; color: var(--text-muted);">
+              {{ msg.created_at|date:"Y/m/d H:i" }}
+            </span>
+          </div>
+
+          <div style="font-size: 14px; line-height: 1.8; color: var(--text-primary); white-space: pre-wrap;">{{ msg.message }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Reply Box -->
+    {% if ticket.status != 'closed' %}
+      <div class="card hover-glow reveal" style="padding: 28px;">
+        <h2 style="font-size: 18px; margin-bottom: 14px;">ارسال پاسخ جدید</h2>
+        <form method="post" action="{% url 'dashboard_ticket_detail' ticket.id %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <textarea name="reply_text" class="form-input" rows="4" placeholder="پیام خود را بنویسید..." required style="resize: vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">
+            ارسال پاسخ
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <div class="card" style="text-align: center; padding: 24px; color: var(--text-muted);">
+        این تیکت بسته شده است و امکان ارسال پیام جدید وجود ندارد. در صورت نیاز تیکت جدیدی ایجاد کنید.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

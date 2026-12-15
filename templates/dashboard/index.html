@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container">
+    <!-- Dashboard Top Bar -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; margin-bottom: 30px;" class="reveal">
+      <div>
+        <div class="badge">{{ icons.user|safe }} پنل کاربری بازیکن</div>
+        <h1 style="font-size: clamp(24px, 3.5vw, 36px); font-weight: 900;">سلام، {{ user.username }}</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">مدیریت پرونده کاراکتر، اتصال کلاینت VMP و تیکت‌های پشتیبانی درون‌سایت</p>
+      </div>
+
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <a href="{% url 'dashboard_new_ticket' %}" class="btn btn-primary btn-sm">
+          {{ icons.plus|safe }}
+          <span>ارسال تیکت / درخواست رول مدیا</span>
+        </a>
+        <a href="{% url 'dashboard_vmp' %}" class="btn btn-secondary btn-sm">
+          {{ icons.link|safe }}
+          <span>مدیریت اتصال VMP</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Golden Admin Banner for Staff -->
+    {% if user.is_staff or user.is_superuser %}
+      <div class="reveal" style="background: linear-gradient(135deg, rgba(255, 215, 0, 0.12) 0%, rgba(255, 165, 0, 0.05) 100%); border: 2px solid #FFD700; border-radius: var(--radius-lg); padding: 22px 28px; margin-bottom: 35px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; box-shadow: 0 0 35px rgba(255, 215, 0, 0.22);">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #000; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); flex-shrink: 0;">
+            👑
+          </div>
+          <div>
+            <h2 style="color: #FFD700; font-size: 19px; margin-bottom: 4px; font-weight: 800;">دسترسی سطح مدیریت سرور (Staff Access) فعال است</h2>
+            <p style="color: #e5d888; font-size: 14px; margin: 0; line-height: 1.6;">
+              برای رسیدگی به تیکت‌ها، مدیریت اعضای تیم، وبلاگ، استریمرها، ویژگی‌ها، آموزش ورود و آپلود PDF قوانین وارد پنل ادمین شوید.
+            </p>
+          </div>
+        </div>
+
+        <a href="{% url 'admin_panel_dashboard' %}" class="btn" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #000000; font-weight: 900; box-shadow: 0 0 30px rgba(255, 215, 0, 0.55); padding: 12px 28px; border-radius: var(--radius-pill); font-size: 15px; border: none; display: inline-flex; align-items: center; gap: 8px;">
+          {{ icons.shield|safe }}
+          <span>ورود به پنل مدیریت سرور (Admin Panel) ↗</span>
+        </a>
+      </div>
+    {% endif %}
+
+    <!-- Quick Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 40px;">
+      <!-- VMP Status Card -->
+      <div class="card hover-glow reveal">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-size: 13px; color: var(--text-muted);">وضعیت اتصال کلاینت VMP</span>
+          <span style="padding: 4px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; {% if profile.status == 'linked' %}background: #ffffff; color: #000;{% else %}background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border-card);{% endif %}">
+            {{ profile.get_status_display }}
+          </span>
+        </div>
+        <div style="font-size: 20px; font-weight: 800; color: #ffffff; margin-bottom: 6px;">
+          {{ profile.character_name|default:"هنوز متصل نشده است" }}
+        </div>
+        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          {% if profile.vmp_license %}
+            شناسه VMP: <code style="color: #fff;">{{ profile.vmp_license|truncatechars:18 }}</code>
+          {% else %}
+            جهت همگام‌سازی دارایی‌ها و وایت‌لیست، اکانت خود را متصل کنید.
+          {% endif %}
+        </div>
+        <a href="{% url 'dashboard_vmp' %}" style="font-size: 13px; color: #ffffff; text-decoration: underline;">
+          {% if profile.status == 'linked' %}مشاهده تنظیمات اتصال ↗{% else %}اتصال فوری اکانت VMP ↗{% endif %}
+        </a>
+      </div>
+
+      <!-- Character Economy Card -->
+      <div class="card hover-glow reveal">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-size: 13px; color: var(--text-muted);">دارایی کاراکتر درون بازی</span>
+          <span style="font-size: 13px; color: var(--text-secondary);">شغل: <strong>{{ profile.job }}</strong></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px;">
+          <div>
+            <span style="font-size: 12px; color: var(--text-muted); display: block;">موجودی بانک:</span>
+            <strong style="font-size: 22px; color: #ffffff;">{{ profile.bank }}</strong>
+          </div>
+          <div style="text-align: left;">
+            <span style="font-size: 12px; color: var(--text-muted); display: block;">پول نقد:</span>
+            <span style="font-size: 16px; color: var(--text-secondary);">{{ profile.cash }}</span>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+          ساعات رول‌پلی در شهر: <strong>{{ profile.playtime_hours }} ساعت</strong>
+        </div>
+      </div>
+
+      <!-- Tickets Summary Card -->
+      <div class="card hover-glow reveal">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-size: 13px; color: var(--text-muted);">تیکت‌های درون‌سایت</span>
+          <span style="padding: 4px 10px; border-radius: var(--radius-pill); font-size: 12px; background: rgba(255,255,255,0.08); color: #fff;">
+            {{ open_tickets_count }} باز
+          </span>
+        </div>
+        <div style="font-size: 24px; font-weight: 800; color: #ffffff; margin-bottom: 6px;">
+          {{ recent_tickets.count }} تیکت ثبت‌شده
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          درخواست رول استریمر، گزارش باگ یا سوالات فنی خود را مستقیم در سایت پیگیری کنید.
+        </p>
+        <a href="{% url 'dashboard_tickets' %}" style="font-size: 13px; color: #ffffff; text-decoration: underline;">
+          مشاهده آرشیو تیکت‌ها ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Tickets List -->
+    <div class="card reveal" style="margin-bottom: 40px; padding: 32px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 style="font-size: 20px; display: flex; align-items: center; gap: 8px;">
+          {{ icons.ticket|safe }}
+          <span>آخرین تیکت‌های شما</span>
+        </h2>
+        <a href="{% url 'dashboard_new_ticket' %}" class="btn btn-secondary btn-sm">
+          {{ icons.plus|safe }}
+          <span>تیکت جدید</span>
+        </a>
+      </div>
+
+      {% if recent_tickets %}
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          {% for t in recent_tickets %}
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); border-radius: var(--radius-md); flex-wrap: wrap; gap: 12px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                  <span style="font-size: 12px; font-weight: 800; color: var(--text-muted);">#{{ t.id }}</span>
+                  <a href="{% url 'dashboard_ticket_detail' t.id %}" style="font-size: 16px; font-weight: 700; color: #ffffff;">
+                    {{ t.title }}
+                  </a>
+                  <span style="font-size: 11px; padding: 2px 8px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.06); color: var(--text-secondary);">
+                    {{ t.get_category_display }}
+                  </span>
+                </div>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                  آخرین بروزرسانی: {{ t.updated_at|date:"Y/m/d H:i" }}
+                </span>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 12px; padding: 4px 12px; border-radius: var(--radius-pill); {% if t.status == 'open' %}background: #ffffff; color: #000; font-weight: 700;{% elif t.status == 'answered' %}background: #222; color: #fff; border: 1px solid var(--border-hover);{% else %}background: rgba(255,255,255,0.04); color: var(--text-muted);{% endif %}">
+                  {{ t.get_status_display }}
+                </span>
+                <a href="{% url 'dashboard_ticket_detail' t.id %}" class="btn btn-secondary btn-sm">
+                  مشاهده ↗
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+          <p style="margin-bottom: 16px;">تاکنون تیکتی ثبت نکرده‌اید.</p>
+          <a href="{% url 'dashboard_new_ticket' %}" class="btn btn-secondary btn-sm">
+            ارسال اولین تیکت
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

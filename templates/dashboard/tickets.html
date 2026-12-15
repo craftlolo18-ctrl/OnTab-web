@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px;">
+  <div class="container" style="max-width: 960px;">
+    <!-- Breadcrumb & Actions -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;" class="reveal">
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">
+        {{ icons.arrow_left|safe }}
+        <span>بازگشت به پنل کاربری</span>
+      </a>
+
+      <a href="{% url 'dashboard_new_ticket' %}" class="btn btn-primary btn-sm">
+        {{ icons.plus|safe }}
+        <span>ارسال تیکت جدید / رول مدیا</span>
+      </a>
+    </div>
+
+    <div class="section-header reveal" style="text-align: right; margin-bottom: 40px;">
+      <div class="badge">{{ icons.ticket|safe }} تیکت‌های پشتیبانی درون‌سایت</div>
+      <h1 class="section-title">مرکز درخواست‌ها و ارتباط با مدیریت</h1>
+      <p class="section-desc">
+        به جای دیسکورد، تمام درخواست‌های خود نظیر رول استریمر و مدیا، مشکلات فنی کلاینت و شکایات را مستقیماً از این پنل ثبت و پیگیری کنید.
+      </p>
+    </div>
+
+    <!-- Tickets Table / List -->
+    <div class="card reveal" style="padding: 24px;">
+      {% if tickets %}
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          {% for t in tickets %}
+            <div class="hover-glow" style="display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); border-radius: var(--radius-md); flex-wrap: wrap; gap: 14px;">
+              <div style="flex: 1; min-width: 260px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                  <span style="font-size: 13px; font-weight: 800; color: var(--text-muted);">#{{ t.id }}</span>
+                  <a href="{% url 'dashboard_ticket_detail' t.id %}" style="font-size: 17px; font-weight: 700; color: #ffffff;">
+                    {{ t.title }}
+                  </a>
+                  <span style="font-size: 11px; padding: 3px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.07); color: #ffffff;">
+                    {{ t.get_category_display }}
+                  </span>
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 12px;">
+                  <span>اولویت: <strong style="color: #fff;">{{ t.get_priority_display }}</strong></span>
+                  <span>•</span>
+                  <span>بروزرسانی: {{ t.updated_at|date:"Y/m/d - H:i" }}</span>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="font-size: 12px; padding: 5px 14px; border-radius: var(--radius-pill); {% if t.status == 'open' %}background: #ffffff; color: #000; font-weight: 700;{% elif t.status == 'answered' %}background: #242424; color: #fff; border: 1px solid var(--border-white);{% else %}background: rgba(255,255,255,0.04); color: var(--text-muted);{% endif %}">
+                  {{ t.get_status_display }}
+                </span>
+                <a href="{% url 'dashboard_ticket_detail' t.id %}" class="btn btn-secondary btn-sm">
+                  مشاهده گفتگو ↗
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+          <div style="margin-bottom: 16px; opacity: 0.5;">
+            {{ icons.ticket|safe }}
+          </div>
+          <h2 style="font-size: 18px; margin-bottom: 10px; color: #ffffff;">هیچ تیکتی یافت نشد</h2>
+          <p style="font-size: 14px; margin-bottom: 24px;">شما تاکنون هیچ تیکت یا درخواستی ارسال نکرده‌اید.</p>
+          <a href="{% url 'dashboard_new_ticket' %}" class="btn btn-primary btn-sm">
+            ارسال تیکت اول
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

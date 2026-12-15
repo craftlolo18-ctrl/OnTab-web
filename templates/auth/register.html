@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px; min-height: 85vh; display: flex; align-items: center;">
+  <div class="container" style="max-width: 440px;">
+    <div class="card hover-glow reveal" style="padding: 40px 32px; background: #0c0c0c; border-color: var(--border-hover);">
+      <div style="text-align: center; margin-bottom: 28px;">
+        <img src="{% static 'images/logo.svg' %}" alt="One Tab Logo" width="120" height="54" style="margin-bottom: 16px;" />
+        <h1 style="font-size: 24px; margin-bottom: 6px;">ایجاد حساب کاربری</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">پیوستن به جامعه کاملاً رایگان One Tab</p>
+      </div>
+
+      <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="username">نام کاربری (حروف انگلیسی)</label>
+          <input type="text" id="username" name="username" class="form-input" placeholder="مثال: ArminRad" required autofocus />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">آدرس ایمیل</label>
+          <input type="email" id="email" name="email" class="form-input" placeholder="name@domain.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">رمز عبور (حداقل ۶ کاراکتر)</label>
+          <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password_confirm">تکرار رمز عبور</label>
+          <input type="password" id="password_confirm" name="password_confirm" class="form-input" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+          ایجاد حساب کاربری رایگان
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-subtle); font-size: 14px; color: var(--text-secondary);">
+        قبلاً ثبت‌نام کرده‌اید؟
+        <a href="{% url 'login' %}" style="color: #ffffff; font-weight: 700; text-decoration: underline; margin-right: 4px;">
+          ورود به حساب
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
